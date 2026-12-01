@@ -100,12 +100,33 @@ export const UsersRoleManager: React.FC<UsersRoleManagerProps> = ({
     e.preventDefault();
     if (!editingUser) return;
 
+    const cleanEmail = editEmail.trim().toLowerCase();
+    if (
+      users.some(
+        (u) => u.id !== editingUser.id && u.email.toLowerCase().trim() === cleanEmail
+      )
+    ) {
+      alert('Ya existe otro usuario registrado con ese correo electrónico.');
+      return;
+    }
+
+    if (editingUser.id === currentUser.id) {
+      if (editRole !== 'admin') {
+        alert('Por seguridad, no puedes degradar tu propio rol de Administrador en sesión.');
+        return;
+      }
+      if (editStatus === 'INACTIVO') {
+        alert('No puedes desactivar tu propia cuenta activa.');
+        return;
+      }
+    }
+
     sfx.playVerificationSuccess();
 
     const updated: SessionUser = {
       ...editingUser,
       name: editName.trim(),
-      email: editEmail.trim(),
+      email: cleanEmail,
       role: editRole,
       badgeNumber: editRole === 'user' ? undefined : (editBadge.trim() || undefined),
       department: editRole === 'user' ? 'Comunidad Educativa y Clientes' : editDepartment.trim(),
@@ -119,6 +140,10 @@ export const UsersRoleManager: React.FC<UsersRoleManagerProps> = ({
   };
 
   const handleQuickRoleChange = (userId: string, newRole: UserRole) => {
+    if (userId === currentUser.id && newRole !== 'admin') {
+      alert('Por seguridad, no puedes degradar tu propio rol de Administrador en sesión.');
+      return;
+    }
     sfx.playVerificationSuccess();
     const user = users.find((u) => u.id === userId);
     let badge = user?.badgeNumber;
@@ -131,6 +156,7 @@ export const UsersRoleManager: React.FC<UsersRoleManagerProps> = ({
       badge = badge || 'ADSO-REC-341' + Math.floor(100 + Math.random() * 900);
       dept = dept || 'Mostrador de Recepción y Control';
     } else {
+      badge = undefined;
       dept = 'Comunidad Educativa y Clientes';
     }
 
@@ -139,8 +165,13 @@ export const UsersRoleManager: React.FC<UsersRoleManagerProps> = ({
 
   const handleCreateNewUserSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName.trim() || !newEmail.trim()) {
+    const cleanEmail = newEmail.trim().toLowerCase();
+    if (!newName.trim() || !cleanEmail) {
       alert('Por favor complete el nombre y correo del usuario.');
+      return;
+    }
+    if (users.some((u) => u.email.toLowerCase().trim() === cleanEmail)) {
+      alert('Ya existe un usuario registrado con ese correo electrónico.');
       return;
     }
 
@@ -149,12 +180,12 @@ export const UsersRoleManager: React.FC<UsersRoleManagerProps> = ({
     const created: SessionUser = {
       id: 'user-' + Date.now(),
       name: newName.trim(),
-      email: newEmail.trim(),
+      email: cleanEmail,
       password: '123456',
       role: newRole,
-      badgeNumber: newRole === 'user' ? undefined : newBadge.trim(),
-      department: newDepartment.trim(),
-      phone: newPhone.trim() || undefined,
+      badgeNumber: newRole === 'user' ? undefined : newBadge.trim() || undefined,
+      department: newRole === 'user' ? 'Comunidad Educativa y Clientes' : newDepartment.trim(),
+      phone: newPhone.trim() === '+57 3' ? undefined : newPhone.trim() || undefined,
       createdAt: new Date().toLocaleDateString('es-CO'),
       status: 'ACTIVO',
     };
@@ -394,9 +425,11 @@ export const UsersRoleManager: React.FC<UsersRoleManagerProps> = ({
                     {/* Selector Rápido de Rol */}
                     <td className="px-4 py-3.5 text-center">
                       <select
+                        aria-label={`Cambiar rol de ${user.name}`}
+                        disabled={isSelf}
                         value={user.role}
                         onChange={(e) => handleQuickRoleChange(user.id, e.target.value as UserRole)}
-                        className={`rounded-lg border px-2.5 py-1 text-xs font-bold focus:outline-none transition ${
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-bold focus:outline-none transition disabled:opacity-60 disabled:cursor-not-allowed ${
                           isUserAdmin
                             ? 'border-purple-300 bg-purple-50 text-purple-900'
                             : isUserEmployee

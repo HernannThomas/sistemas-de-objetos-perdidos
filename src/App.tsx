@@ -140,12 +140,12 @@ export default function App() {
     let mounted = true;
     loadProjectDatabase().then((db) => {
       if (!mounted) return;
+      setIsDbConnectedToFile(db.connectedToFile);
       if (db.connectedToFile) {
         skipNextSaveRef.current = true;
         setUsers(db.users);
         setItems(db.items);
         setCitizenReports(db.citizenReports);
-        setIsDbConnectedToFile(true);
         setLastDbSyncTime(db.lastUpdated);
       }
       isDbLoadedRef.current = true;
@@ -162,15 +162,20 @@ export default function App() {
       skipNextSaveRef.current = false;
       return;
     }
+    let cancelled = false;
     const timer = setTimeout(() => {
       saveProjectDatabase(users, items, citizenReports).then((ok) => {
+        if (cancelled) return;
+        setIsDbConnectedToFile(ok);
         if (ok) {
-          setIsDbConnectedToFile(true);
           setLastDbSyncTime(new Date().toISOString());
         }
       });
     }, 300);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [users, items, citizenReports]);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -367,13 +372,10 @@ export default function App() {
 
   // CRUD DELETE: Eliminar un objeto en custodia
   const handleDeleteItem = (itemId: string) => {
-    setItems((prev) => {
-      const remaining = prev.filter((i) => i.id !== itemId);
-      if (selectedItemId === itemId) {
-        setSelectedItemId(remaining[0]?.id || '');
-      }
-      return remaining;
-    });
+    setItems((prev) => prev.filter((i) => i.id !== itemId));
+    if (selectedItemId === itemId) {
+      setSelectedItemId((prevId) => (prevId === itemId ? '' : prevId));
+    }
   };
 
   // CRUD UPDATE: Actualizar un reporte ciudadano

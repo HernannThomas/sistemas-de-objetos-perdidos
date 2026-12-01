@@ -37,6 +37,7 @@ import {
 import { StatusBadge } from './StatusBadge';
 import { NotificationCenterBell } from './NotificationCenterBell';
 import { sfx } from '../utils/audio';
+import { validateCitizenReportForm } from '../utils/validators';
 
 interface CitizenPortalProps {
   currentUser: SessionUser;
@@ -131,7 +132,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
 
   // Filtrar artículos públicos (solo en custodia, no entregados ni bloqueados por policía, y ocultando datos sensibles)
   const publicItems = items.filter((item) => {
-    if (item.status === 'ENTREGADO') return false;
+    if (item.status === 'ENTREGADO' || item.status === 'BLOQUEADO_POR_SEGURIDAD') return false;
 
     const q = searchQuery.toLowerCase().trim();
     const matchesSearch =
@@ -176,12 +177,15 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
 
   const handleCreateReport = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!repName.trim() || !repTitle.trim() || !repPhone.trim()) {
-      alert('Por favor complete los campos obligatorios: Nombre, Teléfono y Título del Objeto.');
-      return;
-    }
-    if (photoError) {
-      alert('Por favor resuelva la advertencia de tamaño de imagen.');
+    const check = validateCitizenReportForm({
+      fullName: repName,
+      phone: repPhone,
+      email: repEmail,
+      title: repTitle,
+      photoError,
+    });
+    if (!check.valid) {
+      alert(check.error);
       return;
     }
 
@@ -360,6 +364,9 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
             {reports.map((rep) => {
               const isMatch = rep.status === 'COINCIDENCIA_DETECTADA';
               const isFound = rep.reportType === 'FOUND';
+              const isOwnReport =
+                Boolean(rep.email) &&
+                rep.email.toLowerCase().trim() === currentUser.email.toLowerCase().trim();
 
               return (
                 <div
@@ -398,7 +405,8 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                       </div>
 
                       <p className="text-xs text-slate-600 mt-1">
-                        Radicado por: <strong>{rep.fullName}</strong> ({rep.phone}) · Lugar estimado:{' '}
+                        Radicado por: <strong>{rep.fullName}</strong>{' '}
+                        {isOwnReport ? `(${rep.phone})` : ''} · Lugar estimado:{' '}
                         <strong>{rep.estimatedLostPlace}</strong>
                       </p>
 
@@ -449,7 +457,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                         💬 Chat
                       </button>
 
-                      {onUpdateReport && (
+                      {onUpdateReport && isOwnReport && (
                         <button
                           type="button"
                           onClick={() => {
@@ -475,7 +483,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                         </button>
                       )}
 
-                      {onDeleteReport && (
+                      {onDeleteReport && isOwnReport && (
                         <button
                           type="button"
                           onClick={() => {
@@ -898,23 +906,24 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                         const p = ansPlace.toLowerCase().trim();
                         const m = ansMarks.toLowerCase().trim();
                         const s = ansSecurity.toLowerCase().trim();
+                        const hasMinLen = (v: string, min = 3) => v.length >= min;
 
                         if (
-                          b &&
+                          hasMinLen(b, 2) &&
                           (selectedItem.brand.toLowerCase().includes(b) ||
                             b.includes(selectedItem.brand.toLowerCase()))
                         ) {
                           score += 20;
                         }
                         if (
-                          c &&
+                          hasMinLen(c) &&
                           (selectedItem.color.toLowerCase().includes(c) ||
                             c.includes(selectedItem.color.toLowerCase().split(' ')[0]))
                         ) {
                           score += 20;
                         }
                         if (
-                          p &&
+                          hasMinLen(p) &&
                           selectedItem.finder?.surrenderLocation &&
                           (selectedItem.finder.surrenderLocation.toLowerCase().includes(p) ||
                             p.split(' ').some(
@@ -926,7 +935,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                           score += 20;
                         }
                         if (
-                          m &&
+                          hasMinLen(m) &&
                           (selectedItem.distinctMarks.toLowerCase().includes(m) ||
                             (selectedItem.model &&
                               selectedItem.model.toLowerCase().includes(m)) ||
@@ -939,7 +948,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                           score += 20;
                         }
                         if (
-                          s &&
+                          hasMinLen(s) &&
                           selectedItem.securityQuestion &&
                           (selectedItem.securityQuestion.correctHint.toLowerCase().includes(s) ||
                             s.split(' ').some(

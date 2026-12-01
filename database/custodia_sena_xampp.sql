@@ -31,7 +31,8 @@ CREATE TABLE `usuarios` (
   `estado` ENUM('ACTIVO', 'INACTIVO') NOT NULL DEFAULT 'ACTIVO',
   `fecha_creacion` VARCHAR(30) NOT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_usuarios_correo` (`correo`)
+  UNIQUE KEY `uk_usuarios_correo` (`correo`),
+  KEY `idx_usuarios_estado` (`estado`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 2. TABLA: objetos_custodia
@@ -68,7 +69,8 @@ CREATE TABLE `objetos_custodia` (
   `motivo_bloqueo` TEXT DEFAULT NULL,
   `json_payload` LONGTEXT DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_codigo_seguimiento` (`codigo_seguimiento`)
+  UNIQUE KEY `uk_codigo_seguimiento` (`codigo_seguimiento`),
+  KEY `idx_objetos_estado_categoria` (`estado`, `categoria`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 3. TABLA: fotografias_evidencia
@@ -102,6 +104,8 @@ CREATE TABLE `intentos_fallidos_cliente` (
   `fecha_intento` VARCHAR(40) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_intento_objeto` (`objeto_id`),
+  KEY `idx_intento_objeto_usuario` (`objeto_id`, `usuario_id`),
+  KEY `idx_intento_objeto_correo` (`objeto_id`, `correo_cliente`),
   CONSTRAINT `fk_intento_objeto` FOREIGN KEY (`objeto_id`) REFERENCES `objetos_custodia` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -124,7 +128,10 @@ CREATE TABLE `reportes_ciudadanos` (
   `foto_referencia_url` LONGTEXT DEFAULT NULL,
   `objeto_coincidente_id` VARCHAR(64) DEFAULT NULL,
   `estado` VARCHAR(40) NOT NULL DEFAULT 'PENDIENTE_REVISION',
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_reportes_estado` (`estado`),
+  KEY `idx_reportes_correo` (`correo`),
+  KEY `idx_reportes_objeto_coincidente` (`objeto_coincidente_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 6. TABLA: bitacora_auditoria

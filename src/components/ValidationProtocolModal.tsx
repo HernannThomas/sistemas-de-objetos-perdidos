@@ -18,6 +18,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { CustodyItem, FailedAttempt } from '../types/custody';
 import { sfx } from '../utils/audio';
+import { validateClaimantProtocol } from '../utils/validators';
 
 interface ValidationProtocolModalProps {
   item: CustodyItem;
@@ -80,12 +81,14 @@ export const ValidationProtocolModal: React.FC<ValidationProtocolModalProps> = (
   if (!isOpen) return null;
 
   const handleProceed = () => {
-    if (!claimantName.trim() || !idNumber.trim()) {
-      alert('Por favor ingrese el nombre completo y número de documento del reclamante.');
-      return;
-    }
-    if (percentage < 70) {
-      alert('El protocolo exige un umbral mínimo del 70% de coincidencia para formalizar la entrega.');
+    const check = validateClaimantProtocol({
+      claimantName,
+      idNumber,
+      phone,
+      percentage,
+    });
+    if (!check.valid) {
+      alert(check.error);
       return;
     }
     sfx.playVerificationSuccess();

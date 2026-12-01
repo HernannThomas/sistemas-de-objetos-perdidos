@@ -1,29 +1,15 @@
 {
   "metadata": {
     "databaseName": "custodia_sena_db",
-    "engine": "Local File JSON DB + SQL Schema (Vite Middleware)",
-    "filePath": "database/db.json",
+    "engine": "XAMPP MySQL / MariaDB (127.0.0.1:3306)",
+    "filePath": "database/custodia_sena_xampp.sql",
     "sqlSchemaPath": "database/schema.sql",
     "ficha": "ADSO 3413988 · SENA Regional Huila",
-    "lastUpdated": "2026-11-20T13:39:32.604Z",
+    "lastUpdated": "2026-12-01T01:35:29.171Z",
     "version": "4.0.0"
   },
   "tables": {
     "usuarios": [
-      {
-        "id": "user-client-1795181972187",
-        "name": "hernan thomas manchola",
-        "email": "mbhernanthomas@gmail.com",
-        "password": "V10leta.",
-        "role": "user",
-        "badgeNumber": "CLIENTE-8577",
-        "rank": "Cliente / Ciudadano",
-        "phone": "3249894223",
-        "idNumber": "10772311839",
-        "department": "Comunidad Educativa y Clientes",
-        "createdAt": "20/11/2026",
-        "status": "ACTIVO"
-      },
       {
         "id": "user-admin-1",
         "name": "Cap. Hernann Manchola B.",
@@ -49,6 +35,20 @@
         "department": "Comunidad Educativa y Clientes",
         "status": "ACTIVO",
         "createdAt": "10/02/2026"
+      },
+      {
+        "id": "user-client-1795181972187",
+        "name": "hernan thomas manchola",
+        "email": "mbhernanthomas@gmail.com",
+        "password": "V10leta.",
+        "role": "user",
+        "badgeNumber": "CLIENTE-8577",
+        "rank": "Cliente / Ciudadano",
+        "phone": "3249894223",
+        "idNumber": "10772311839",
+        "department": "Comunidad Educativa y Clientes",
+        "status": "ACTIVO",
+        "createdAt": "20/11/2026"
       },
       {
         "id": "user-employee-1",

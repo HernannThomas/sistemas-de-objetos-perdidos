@@ -11,6 +11,7 @@ import {
 import { SessionUser } from '../types/custody';
 import { restApi } from '../services/apiClient';
 import { sfx } from '../utils/audio';
+import { validateLoginForm, validateRegisterForm } from '../utils/validators';
 
 interface LoginScreenProps {
   users: SessionUser[];
@@ -55,12 +56,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     e.preventDefault();
     setErrorMsg(null);
 
-    const cleanEmail = emailInput.toLowerCase().trim();
-    if (!cleanEmail || !passwordInput) {
-      setErrorMsg('Por favor ingresa tu correo electrónico y tu contraseña.');
+    const check = validateLoginForm(emailInput, passwordInput);
+    if (!check.valid) {
+      setErrorMsg(check.error || 'Verifica los datos ingresados.');
       return;
     }
 
+    const cleanEmail = emailInput.toLowerCase().trim();
     setIsSubmitting(true);
     try {
       const authRes = await restApi.login(cleanEmail, passwordInput, users);
@@ -83,25 +85,21 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     e.preventDefault();
     setErrorMsg(null);
 
+    const check = validateRegisterForm({
+      name: regName,
+      email: regEmail,
+      password: regPassword,
+      confirmPassword: regConfirmPassword,
+      phone: regPhone,
+      idNumber: regIdNumber,
+    });
+    if (!check.valid) {
+      setErrorMsg(check.error || 'Verifica los campos del registro.');
+      return;
+    }
+
     const cleanName = regName.trim();
     const cleanEmail = regEmail.toLowerCase().trim();
-
-    if (!cleanName || !cleanEmail || !regPassword) {
-      setErrorMsg(
-        'Por favor completa todos los campos obligatorios (Nombre, Correo y Contraseña).'
-      );
-      return;
-    }
-
-    if (regPassword.length < 4) {
-      setErrorMsg('La contraseña debe tener al menos 4 caracteres.');
-      return;
-    }
-
-    if (regPassword !== regConfirmPassword) {
-      setErrorMsg('Las contraseñas no coinciden. Por favor verifícalas.');
-      return;
-    }
 
     setIsSubmitting(true);
     try {
@@ -310,7 +308,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                           {u.name}
                         </span>
                         <span className="font-mono text-[11px] text-[#b5b5b5]">
-                          {u.email} · Clave: {u.password || '123456'}
+                          {u.email}
                         </span>
                       </div>
                       <span className="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-[0.14em] bg-black text-white">

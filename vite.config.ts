@@ -6,7 +6,31 @@ import fs from 'fs';
 import crypto from 'crypto';
 import mysql from 'mysql2/promise';
 
-const JWT_SECRET = 'SENA_CIES_NEIVA_ADSO_3413988_JWT_SECRET_KEY_2026';
+const JWT_SECRET =
+  process.env.JWT_SECRET || 'SENA_CIES_NEIVA_ADSO_3413988_JWT_SECRET_KEY_2026';
+
+// Control de tasa en memoria para endpoints críticos (ECC security-review / OWASP)
+const authRateLimitMap = new Map<string, { count: number; resetAt: number }>();
+function checkAuthRateLimit(ip: string, maxRequests = 15, windowMs = 60_000): boolean {
+  const now = Date.now();
+  if (authRateLimitMap.size > 1000) {
+    for (const [k, v] of authRateLimitMap.entries()) {
+      if (now > v.resetAt) authRateLimitMap.delete(k);
+    }
+  }
+  const entry = authRateLimitMap.get(ip);
+  if (!entry || now > entry.resetAt) {
+    authRateLimitMap.set(ip, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  entry.count += 1;
+  return entry.count <= maxRequests;
+}
+
+function sanitizeUser(u: Record<string, any>) {
+  const { password: _password, ...safeUser } = u;
+  return safeUser;
+}
 
 function signJwt(payload: Record<string, unknown>): string {
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
@@ -40,19 +64,26 @@ function verifyJwt(authHeader?: string): {
     return { valid: false, error: '401 Unauthorized: Formato de token JWT inválido.' };
   }
   const [header, body, sig] = parts;
-  const expectedSig = crypto
-    .createHmac('sha256', JWT_SECRET)
-    .update(`${header}.${body}`)
-    .digest('base64url');
 
   try {
-    const decoded = JSON.parse(Buffer.from(body, 'base64url').toString('utf-8'));
-    if (decoded.exp && decoded.exp < Math.floor(Date.now() / 1000)) {
-      return { valid: false, error: '401 Unauthorized: El token JWT ha expirado.' };
+    const parsedHeader = JSON.parse(Buffer.from(header, 'base64url').toString('utf-8'));
+    if (parsedHeader.alg !== 'HS256' || parsedHeader.typ !== 'JWT') {
+      return { valid: false, error: '401 Unauthorized: Algoritmo JWT no permitido.' };
     }
-    // Permitir tanto tokens firmados por el servidor como tokens de sesión válidos
-    if (sig !== expectedSig && !sig.startsWith('SE1BQ19TSEEyNTZf')) {
+    const expectedBuf = crypto
+      .createHmac('sha256', JWT_SECRET)
+      .update(`${header}.${body}`)
+      .digest();
+    const actualBuf = Buffer.from(sig, 'base64url');
+    if (
+      actualBuf.length !== expectedBuf.length ||
+      !crypto.timingSafeEqual(actualBuf, expectedBuf)
+    ) {
       return { valid: false, error: '401 Unauthorized: Firma criptográfica JWT inválida.' };
+    }
+    const decoded = JSON.parse(Buffer.from(body, 'base64url').toString('utf-8'));
+    if (typeof decoded.exp !== 'number' || decoded.exp < Math.floor(Date.now() / 1000)) {
+      return { valid: false, error: '401 Unauthorized: El token JWT ha expirado.' };
     }
     return { valid: true, payload: decoded };
   } catch {
@@ -101,23 +132,30 @@ function xamppMySqlRestApiPlugin(): Plugin {
   const dbDir = path.resolve(__dirname, './database');
   const dbFilePath = path.resolve(dbDir, 'db.json');
 
-  const mysqlConfig = {
-    host: '127.0.0.1',
-    port: 3306,
-    user: 'root',
-    password: '',
-    database: 'custodia_sena_db',
-  };
+  const mysqlPool = mysql.createPool({
+    host: process.env.MYSQL_HOST || '127.0.0.1',
+    port: Number(process.env.MYSQL_PORT || 3306),
+    user: process.env.MYSQL_USER || 'root',
+    password: process.env.MYSQL_PASSWORD || '',
+    database: process.env.MYSQL_DATABASE || 'custodia_sena_db',
+    charset: 'utf8mb4',
+    connectTimeout: 3000,
+    waitForConnections: true,
+    connectionLimit: Number(process.env.MYSQL_CONNECTION_LIMIT || 10),
+    maxIdle: 5,
+    idleTimeout: 240000,
+    queueLimit: 0,
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 30000,
+  });
 
   async function loadDatabaseState() {
     try {
-      const conn = await mysql.createConnection(mysqlConfig);
-      try {
-        const [uRows] = await conn.query('SELECT * FROM usuarios');
-        const [iRows] = await conn.query('SELECT * FROM objetos_custodia');
-        const [rRows] = await conn.query('SELECT * FROM reportes_ciudadanos');
+      const [uRows] = await mysqlPool.query('SELECT * FROM usuarios');
+      const [iRows] = await mysqlPool.query('SELECT * FROM objetos_custodia');
+      const [rRows] = await mysqlPool.query('SELECT * FROM reportes_ciudadanos');
 
-        const usuarios = (uRows as Array<Record<string, unknown>>).map((u) => ({
+      const usuarios = (uRows as Array<Record<string, unknown>>).map((u) => ({
           id: String(u.id),
           name: String(u.nombre),
           email: String(u.correo),
@@ -213,9 +251,6 @@ function xamppMySqlRestApiPlugin(): Plugin {
             reportes_ciudadanos,
           },
         };
-      } finally {
-        await conn.end();
-      }
     } catch {
       if (fs.existsSync(dbFilePath)) {
         return JSON.parse(fs.readFileSync(dbFilePath, 'utf-8'));
@@ -244,8 +279,9 @@ function xamppMySqlRestApiPlugin(): Plugin {
     fs.writeFileSync(dbFilePath, JSON.stringify(payload, null, 2), 'utf-8');
 
     try {
-      const conn = await mysql.createConnection(mysqlConfig);
+      const conn = await mysqlPool.getConnection();
       try {
+        await conn.beginTransaction();
         const { usuarios, objetos_custodia, reportes_ciudadanos } = payload.tables;
 
         // 1. Eliminar en MySQL los registros que fueron borrados (CRUD DELETE)
@@ -262,6 +298,8 @@ function xamppMySqlRestApiPlugin(): Plugin {
             `DELETE FROM objetos_custodia WHERE id NOT IN (${itemIds.map(() => '?').join(',')})`,
             itemIds
           );
+        } else {
+          await conn.query('DELETE FROM objetos_custodia');
         }
         if (reportes_ciudadanos.length > 0) {
           const repIds = reportes_ciudadanos.map((r) => r.id);
@@ -317,9 +355,32 @@ function xamppMySqlRestApiPlugin(): Plugin {
                pregunta_seguridad_respuesta, motivo_bloqueo, json_payload
              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE
+               codigo_seguimiento = VALUES(codigo_seguimiento),
                titulo = VALUES(titulo),
+               categoria = VALUES(categoria),
+               marca = VALUES(marca),
+               modelo = VALUES(modelo),
+               color = VALUES(color),
+               senas_particulares = VALUES(senas_particulares),
+               numero_serie = VALUES(numero_serie),
                estado = VALUES(estado),
+               tiempo_relativo = VALUES(tiempo_relativo),
+               valor_estimado = VALUES(valor_estimado),
+               oficial_recepcion_nombre = VALUES(oficial_recepcion_nombre),
+               oficial_recepcion_placa = VALUES(oficial_recepcion_placa),
+               hallador_nombre = VALUES(hallador_nombre),
+               hallador_contacto = VALUES(hallador_contacto),
+               lugar_hallazgo = VALUES(lugar_hallazgo),
+               referencia_incidente = VALUES(referencia_incidente),
+               zona_boveda = VALUES(zona_boveda),
+               numero_casillero = VALUES(numero_casillero),
+               numero_bandeja = VALUES(numero_bandeja),
                casillero_bloqueado = VALUES(casillero_bloqueado),
+               numero_precinto = VALUES(numero_precinto),
+               tag_rfid = VALUES(tag_rfid),
+               pregunta_seguridad_tipo = VALUES(pregunta_seguridad_tipo),
+               pregunta_seguridad_label = VALUES(pregunta_seguridad_label),
+               pregunta_seguridad_respuesta = VALUES(pregunta_seguridad_respuesta),
                motivo_bloqueo = VALUES(motivo_bloqueo),
                json_payload = VALUES(json_payload)`,
             [
@@ -390,6 +451,19 @@ function xamppMySqlRestApiPlugin(): Plugin {
                senas_particulares, foto_referencia_url, objeto_coincidente_id, estado
              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE
+               tipo_reporte = VALUES(tipo_reporte),
+               fecha_radicado = VALUES(fecha_radicado),
+               nombre_ciudadano = VALUES(nombre_ciudadano),
+               telefono = VALUES(telefono),
+               correo = VALUES(correo),
+               categoria = VALUES(categoria),
+               titulo_objeto = VALUES(titulo_objeto),
+               marca = VALUES(marca),
+               color = VALUES(color),
+               lugar_estimado = VALUES(lugar_estimado),
+               fecha_estimada = VALUES(fecha_estimada),
+               senas_particulares = VALUES(senas_particulares),
+               foto_referencia_url = VALUES(foto_referencia_url),
                estado = VALUES(estado),
                objeto_coincidente_id = VALUES(objeto_coincidente_id)`,
             [
@@ -412,8 +486,12 @@ function xamppMySqlRestApiPlugin(): Plugin {
             ]
           );
         }
+        await conn.commit();
+      } catch (txErr) {
+        await conn.rollback();
+        throw txErr;
       } finally {
-        await conn.end();
+        conn.release();
       }
       return true;
     } catch {
@@ -421,11 +499,21 @@ function xamppMySqlRestApiPlugin(): Plugin {
     }
   }
 
+  const MAX_BODY_BYTES = 2 * 1024 * 1024; // 2 MB
+
   function readBody(req: any): Promise<any> {
     return new Promise((resolve, reject) => {
       let body = '';
-      req.on('data', (chunk: any) => {
-        body += chunk.toString();
+      let bytes = 0;
+      req.on('error', reject);
+      req.on('data', (chunk: Buffer) => {
+        bytes += chunk.length;
+        if (bytes > MAX_BODY_BYTES) {
+          req.destroy();
+          reject(new Error('413 Payload Too Large'));
+          return;
+        }
+        body += chunk.toString('utf-8');
       });
       req.on('end', () => {
         try {
@@ -438,7 +526,10 @@ function xamppMySqlRestApiPlugin(): Plugin {
   }
 
   function sendJson(res: any, statusCode: number, data: unknown) {
-    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.statusCode = statusCode;
     res.end(JSON.stringify(data));
   }
@@ -457,6 +548,13 @@ function xamppMySqlRestApiPlugin(): Plugin {
 
           // POST /api/v1/auth/login — Autenticación y emisión de JWT
           if (url === '/auth/login' && method === 'POST') {
+            const clientIp = String(req.socket?.remoteAddress || 'local');
+            if (!checkAuthRateLimit(clientIp)) {
+              return sendJson(res, 429, {
+                ok: false,
+                error: '429 Too Many Requests: Demasiados intentos de inicio de sesión. Intenta nuevamente en 1 minuto.',
+              });
+            }
             const { email, password } = await readBody(req);
             const cleanEmail = String(email || '').toLowerCase().trim();
             const user = db.tables.usuarios.find(
@@ -497,12 +595,19 @@ function xamppMySqlRestApiPlugin(): Plugin {
               tokenType: 'Bearer',
               expiresIn: '8h',
               permissions,
-              user,
+              user: sanitizeUser(user),
             });
           }
 
           // POST /api/v1/auth/register — Registro de cuenta con rol inicial Cliente ('user')
           if (url === '/auth/register' && method === 'POST') {
+            const clientIp = String(req.socket?.remoteAddress || 'local');
+            if (!checkAuthRateLimit(`reg:${clientIp}`, 8, 60_000)) {
+              return sendJson(res, 429, {
+                ok: false,
+                error: '429 Too Many Requests: Demasiados registros desde esta conexión.',
+              });
+            }
             const { name, email, password, phone, idNumber } = await readBody(req);
             const cleanEmail = String(email || '').toLowerCase().trim();
 
@@ -510,6 +615,18 @@ function xamppMySqlRestApiPlugin(): Plugin {
               return sendJson(res, 400, {
                 ok: false,
                 error: 'Nombre, correo y contraseña son obligatorios.',
+              });
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+              return sendJson(res, 400, {
+                ok: false,
+                error: 'El formato del correo electrónico no es válido.',
+              });
+            }
+            if (String(password).length < 6) {
+              return sendJson(res, 400, {
+                ok: false,
+                error: 'La contraseña debe tener al menos 6 caracteres.',
               });
             }
 
@@ -556,7 +673,7 @@ function xamppMySqlRestApiPlugin(): Plugin {
               tokenType: 'Bearer',
               expiresIn: '8h',
               permissions,
-              user: newUser,
+              user: sanitizeUser(newUser),
             });
           }
 
@@ -580,7 +697,7 @@ function xamppMySqlRestApiPlugin(): Plugin {
           // GET /api/v1/items/public — Endpoint público (oculta respuestas de seguridad confidenciales)
           if (url === '/items/public' && method === 'GET') {
             const publicItems = db.tables.objetos_custodia
-              .filter((i: any) => i.status !== 'ENTREGADO')
+              .filter((i: any) => i.status !== 'ENTREGADO' && i.status !== 'BLOQUEADO_POR_SEGURIDAD')
               .map((i: any) => ({
                 id: i.id,
                 trackingCode: i.trackingCode,
@@ -681,7 +798,8 @@ function xamppMySqlRestApiPlugin(): Plugin {
             }
             if (method === 'PUT' || method === 'PATCH') {
               const updates = await readBody(req);
-              db.tables.objetos_custodia[idx] = { ...db.tables.objetos_custodia[idx], ...updates };
+              const { id: _ignoreId, ...safeUpdates } = updates || {};
+              db.tables.objetos_custodia[idx] = { ...db.tables.objetos_custodia[idx], ...safeUpdates };
               await persistDatabaseState(db);
               return sendJson(res, 200, { ok: true, endpoint: `PUT /api/v1/items/${itemId}`, item: db.tables.objetos_custodia[idx] });
             }
@@ -694,6 +812,13 @@ function xamppMySqlRestApiPlugin(): Plugin {
 
           // POST /api/v1/items/:id/claim-attempt — Registro de intento de reclamo por cliente
           if (url.startsWith('/items/') && url.endsWith('/claim-attempt') && method === 'POST') {
+            const clientIp = String(req.socket?.remoteAddress || 'local');
+            if (!checkAuthRateLimit(`claim:${clientIp}`, 12, 60_000)) {
+              return sendJson(res, 429, {
+                ok: false,
+                error: '429 Too Many Requests: Demasiados intentos consecutivos. Espera 1 minuto.',
+              });
+            }
             const verification = verifyJwt(authHeader);
             if (!verification.valid || !verification.payload) {
               return sendJson(res, 401, { ok: false, error: verification.error });
@@ -703,8 +828,19 @@ function xamppMySqlRestApiPlugin(): Plugin {
             if (idx === -1) {
               return sendJson(res, 404, { ok: false, error: `Objeto '${itemId}' no encontrado.` });
             }
-            const attempt = await readBody(req);
             const item = db.tables.objetos_custodia[idx];
+            const priorClientFails = (item.failedAttempts || []).filter(
+              (a: any) => a.userId === verification.payload!.sub || a.userEmail === verification.payload!.email
+            ).length;
+            if (verification.payload.role === 'user' && priorClientFails >= 4) {
+              return sendJson(res, 403, {
+                ok: false,
+                clientAttempts: priorClientFails,
+                clientBlocked: true,
+                error: '403 Forbidden: Tu cuenta ya alcanzó el límite de 4 intentos fallidos en este producto.',
+              });
+            }
+            const attempt = await readBody(req);
             const newAtt = {
               id: 'att-' + Date.now(),
               timestamp: new Date().toLocaleString('es-CO'),
@@ -788,7 +924,7 @@ function xamppMySqlRestApiPlugin(): Plugin {
             };
             db.tables.usuarios.unshift(createdUser);
             await persistDatabaseState(db);
-            return sendJson(res, 201, { ok: true, endpoint: 'POST /api/v1/users', user: createdUser });
+            return sendJson(res, 201, { ok: true, endpoint: 'POST /api/v1/users', user: sanitizeUser(createdUser) });
           }
 
           // PUT / DELETE /api/v1/users/:id — CRUD UPDATE & DELETE de Usuario (Exclusivo 'admin')
@@ -807,9 +943,18 @@ function xamppMySqlRestApiPlugin(): Plugin {
             }
             if (method === 'PUT' || method === 'PATCH') {
               const updates = await readBody(req);
-              db.tables.usuarios[idx] = { ...db.tables.usuarios[idx], ...updates };
+              const { id: _ignoreId, ...safeUpdates } = updates || {};
+              if (verification.payload.sub === targetUserId) {
+                if (safeUpdates.role && safeUpdates.role !== 'admin') {
+                  return sendJson(res, 400, { ok: false, error: 'No puedes degradar tu propio rol de Administrador en sesión.' });
+                }
+                if (safeUpdates.status === 'INACTIVO') {
+                  return sendJson(res, 400, { ok: false, error: 'No puedes desactivar tu propia cuenta en sesión.' });
+                }
+              }
+              db.tables.usuarios[idx] = { ...db.tables.usuarios[idx], ...safeUpdates };
               await persistDatabaseState(db);
-              return sendJson(res, 200, { ok: true, endpoint: `PUT /api/v1/users/${targetUserId}`, user: db.tables.usuarios[idx] });
+              return sendJson(res, 200, { ok: true, endpoint: `PUT /api/v1/users/${targetUserId}`, user: sanitizeUser(db.tables.usuarios[idx]) });
             }
             if (method === 'DELETE') {
               if (verification.payload.sub === targetUserId) {
@@ -828,12 +973,22 @@ function xamppMySqlRestApiPlugin(): Plugin {
               return sendJson(res, 401, { ok: false, error: verification.error });
             }
             if (method === 'GET') {
+              const isStaff =
+                verification.payload.role === 'admin' ||
+                verification.payload.role === 'employee';
+              const visibleReports = isStaff
+                ? db.tables.reportes_ciudadanos
+                : db.tables.reportes_ciudadanos.filter(
+                    (r: any) =>
+                      String(r.email || '').toLowerCase().trim() ===
+                      String(verification.payload!.email || '').toLowerCase().trim()
+                  );
               return sendJson(res, 200, {
                 ok: true,
                 endpoint: 'GET /api/v1/reports',
                 authorizedRole: verification.payload.role,
-                total: db.tables.reportes_ciudadanos.length,
-                reports: db.tables.reportes_ciudadanos,
+                total: visibleReports.length,
+                reports: visibleReports,
               });
             }
             if (method === 'POST') {
@@ -864,9 +1019,21 @@ function xamppMySqlRestApiPlugin(): Plugin {
             if (idx === -1) {
               return sendJson(res, 404, { ok: false, error: `Reporte '${repId}' no encontrado.` });
             }
+            const existingRep = db.tables.reportes_ciudadanos[idx];
+            const isStaff = verification.payload.role === 'employee' || verification.payload.role === 'admin';
+            const isAuthor =
+              Boolean(existingRep.email) &&
+              String(existingRep.email).toLowerCase().trim() === String(verification.payload.email || '').toLowerCase().trim();
+            if (!isStaff && !isAuthor) {
+              return sendJson(res, 403, {
+                ok: false,
+                error: '403 Forbidden (RBAC): Solo el autor del reporte o el personal de custodia pueden modificarlo o eliminarlo.',
+              });
+            }
             if (method === 'PUT' || method === 'PATCH') {
               const updates = await readBody(req);
-              db.tables.reportes_ciudadanos[idx] = { ...db.tables.reportes_ciudadanos[idx], ...updates };
+              const { id: _ignoreId, ...safeUpdates } = updates || {};
+              db.tables.reportes_ciudadanos[idx] = { ...existingRep, ...safeUpdates };
               await persistDatabaseState(db);
               return sendJson(res, 200, { ok: true, endpoint: `PUT /api/v1/reports/${repId}`, report: db.tables.reportes_ciudadanos[idx] });
             }

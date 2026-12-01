@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import {
   X,
   Upload,
@@ -14,6 +14,7 @@ import {
 import { motion } from 'motion/react';
 import { CustodyItem, ItemCategory, SecurityQuestionConfig } from '../types/custody';
 import { sfx } from '../utils/audio';
+import { validateIntakeItemForm } from '../utils/validators';
 
 interface RapidIntakeModalProps {
   isOpen: boolean;
@@ -123,12 +124,15 @@ export const RapidIntakeModal: React.FC<RapidIntakeModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !brand.trim() || !distinctMarks.trim()) {
-      alert('Por favor complete los campos obligatorios: Título, Marca y Señas Particulares.');
-      return;
-    }
-    if (photoError) {
-      alert('Por favor resuelva el error de tamaño de fotografía (RF-04: ≤ 500 KB).');
+    const check = validateIntakeItemForm({
+      title,
+      brand,
+      distinctMarks,
+      lockerNumber,
+      photoError,
+    });
+    if (!check.valid) {
+      alert(check.error);
       return;
     }
 

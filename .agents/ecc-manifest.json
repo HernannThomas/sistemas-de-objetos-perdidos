@@ -1,0 +1,69 @@
+{
+  "sourceRepository": "https://github.com/affaan-m/ECC.git",
+  "eccVersion": "2.2.3",
+  "target": "antigravity (.agents/)",
+  "installedAt": "2026-11-27T12:08:18.953Z",
+  "rulePacks": [
+    "common",
+    "typescript",
+    "react",
+    "web"
+  ],
+  "installedCounts": {
+    "rules": 27,
+    "skills": 19,
+    "agents": 15,
+    "workflows": 11
+  },
+  "skills": [
+    "api-design",
+    "backend-patterns",
+    "mysql-patterns",
+    "database-migrations",
+    "security-review",
+    "web-perimeter-owasp-2025-audit",
+    "error-handling",
+    "typescript-patterns",
+    "react-patterns",
+    "react-performance",
+    "react-testing",
+    "vite-patterns",
+    "frontend-patterns",
+    "frontend-a11y",
+    "coding-standards",
+    "tdd-workflow",
+    "e2e-testing",
+    "git-workflow",
+    "verification-loop"
+  ],
+  "agents": [
+    "planner",
+    "architect",
+    "tdd-guide",
+    "code-reviewer",
+    "security-reviewer",
+    "database-reviewer",
+    "typescript-reviewer",
+    "react-reviewer",
+    "build-error-resolver",
+    "a11y-architect",
+    "e2e-runner",
+    "refactor-cleaner",
+    "doc-updater",
+    "silent-failure-hunter",
+    "performance-optimizer"
+  ],
+  "workflows": [
+    "/plan",
+    "/feature-dev",
+    "/code-review",
+    "/react-review",
+    "/react-build",
+    "/react-test",
+    "/build-fix",
+    "/security-scan",
+    "/quality-gate",
+    "/refactor-clean",
+    "/update-docs"
+  ]
+}
