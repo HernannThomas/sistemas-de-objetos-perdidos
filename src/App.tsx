@@ -24,7 +24,7 @@ import {
   loadProjectDatabase,
   saveProjectDatabase,
 } from './services/database';
-import { restApi } from './services/apiClient';
+import { restApi, getStoredJwtToken, decodeJwtPayload } from './services/apiClient';
 import { LandingPage } from './components/LandingPage';
 import { LoginScreen } from './components/LoginScreen';
 import { CitizenPortal } from './components/CitizenPortal';
@@ -49,10 +49,42 @@ const STORAGE_ITEMS_KEY = 'sop_sena_items_v4';
 const STORAGE_REPORTS_KEY = 'sop_sena_reports_v4';
 const STORAGE_NOTIFS_KEY = 'sop_sena_notifications_v1';
 const STORAGE_MESSAGES_KEY = 'sop_sena_messages_v1';
+const STORAGE_SESSION_KEY = 'sop_sena_session_state_v1';
+
+interface SavedSessionState {
+  user: SessionUser | null;
+  viewMode: 'landing' | 'login' | 'app';
+  currentTab: 'queue' | 'lockers' | 'audit' | 'citizen_reports' | 'users' | 'database';
+  selectedItemId: string;
+}
+
+function loadSavedSessionState(): SavedSessionState | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SavedSessionState;
+    if (parsed.user) {
+      const token = getStoredJwtToken();
+      const jwt = decodeJwtPayload(token);
+      if (jwt?.exp && jwt.exp * 1000 <= Date.now()) {
+        return null;
+      }
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
 
 export default function App() {
-  // Modo de navegación: 'landing' (Apartado de Inicio inicial), 'login' (Acceso/Registro), 'app' (Aplicativo)
-  const [viewMode, setViewMode] = useState<'landing' | 'login' | 'app'>('landing');
+  const initialSession = useMemo(() => loadSavedSessionState(), []);
+
+  // Modo de navegación: 'landing', 'login' o 'app' (restaurado al recargar la página)
+  const [viewMode, setViewMode] = useState<'landing' | 'login' | 'app'>(() => {
+    if (initialSession?.viewMode === 'app' && initialSession.user) return 'app';
+    if (initialSession?.viewMode === 'login') return 'login';
+    return 'landing';
+  });
   const [loginInitialTab, setLoginInitialTab] = useState<'login' | 'register'>('login');
 
   // Usuarios registrados del sistema con persistencia en localStorage
@@ -77,8 +109,10 @@ export default function App() {
     }
   }, [users]);
 
-  // Estado de usuario con sesión activa
-  const [currentUser, setCurrentUser] = useState<SessionUser | null>(null);
+  // Estado de usuario con sesión activa (persistente al recargar F5)
+  const [currentUser, setCurrentUser] = useState<SessionUser | null>(
+    () => initialSession?.user || null
+  );
 
   // Estado del inventario con persistencia en localStorage
   const [items, setItems] = useState<CustodyItem[]>(() => {
@@ -125,11 +159,26 @@ export default function App() {
   }, [citizenReports]);
 
   const [selectedItemId, setSelectedItemId] = useState<string>(
-    INITIAL_CUSTODY_ITEMS[0]?.id || ''
+    () => initialSession?.selectedItemId || INITIAL_CUSTODY_ITEMS[0]?.id || ''
   );
   const [currentTab, setCurrentTab] = useState<
     'queue' | 'lockers' | 'audit' | 'citizen_reports' | 'users' | 'database'
-  >('queue');
+  >(() => initialSession?.currentTab || 'queue');
+
+  // Guardar sesión, vista y pestaña actual automáticamente al cambiar
+  useEffect(() => {
+    try {
+      const stateToSave: SavedSessionState = {
+        user: currentUser,
+        viewMode,
+        currentTab,
+        selectedItemId,
+      };
+      localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(stateToSave));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [currentUser, viewMode, currentTab, selectedItemId]);
   const [isDbConnectedToFile, setIsDbConnectedToFile] = useState<boolean>(true);
   const [lastDbSyncTime, setLastDbSyncTime] = useState<string>(new Date().toISOString());
   const isDbLoadedRef = useRef<boolean>(false);
@@ -254,7 +303,7 @@ export default function App() {
   const handleSendChatMessage = (threadId: string, threadTitle: string, text: string) => {
     if (!currentUser) return;
     const newMsg: DirectMessage = {
-      id: 'msg-' + Date.now(),
+      id: 'msg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
       threadId,
       threadTitle,
       senderId: currentUser.id,
