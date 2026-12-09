@@ -549,8 +549,8 @@ export default function App() {
             item.status === 'ENTREGADO'
               ? item.status
               : reachedFourForThisClient
-              ? ('ADVERTENCIA' as const)
-              : item.status,
+                ? ('ADVERTENCIA' as const)
+                : item.status,
           securityHoldReason: reachedFourForThisClient
             ? `El cliente ${attempt.claimantName} (${currentUser.email}) alcanzó 4/4 intentos fallidos y quedó bloqueado en este producto.`
             : item.securityHoldReason,
@@ -707,9 +707,8 @@ export default function App() {
             setCitizenReports((prev) => [newReport, ...prev]);
             pushNotification({
               title: `Nuevo Reporte Radicado (${newReport.id})`,
-              message: `${currentUser.name} radicó ${
-                newReport.reportType === 'FOUND' ? 'hallazgo' : 'pérdida'
-              } de "${newReport.title}".`,
+              message: `${currentUser.name} radicó ${newReport.reportType === 'FOUND' ? 'hallazgo' : 'pérdida'
+                } de "${newReport.title}".`,
               type: 'INTAKE',
               targetRole: 'staff',
               relatedThreadId: newReport.id,
@@ -831,9 +830,8 @@ export default function App() {
               if (status === 'COINCIDENCIA_DETECTADA' && rep) {
                 pushNotification({
                   title: `¡Coincidencia Detectada en tu Reporte ${rep.id}!`,
-                  message: `Tu reporte "${rep.title}" coincide con el objeto en custodia ${
-                    matchedItem?.trackingCode || matchedItemId
-                  }. Coordina la entrega por el chat.`,
+                  message: `Tu reporte "${rep.title}" coincide con el objeto en custodia ${matchedItem?.trackingCode || matchedItemId
+                    }. Coordina la entrega por el chat.`,
                   type: 'MATCH',
                   targetRole: 'client',
                   relatedThreadId: matchedItem?.trackingCode || rep.id,
@@ -859,11 +857,11 @@ export default function App() {
                   prev.map((u) =>
                     u.id === userId
                       ? {
-                          ...u,
-                          role: newRole,
-                          badgeNumber: badgeNumber || u.badgeNumber,
-                          department: department || u.department,
-                        }
+                        ...u,
+                        role: newRole,
+                        badgeNumber: badgeNumber || u.badgeNumber,
+                        department: department || u.department,
+                      }
                       : u
                   )
                 );
@@ -871,11 +869,11 @@ export default function App() {
                   setCurrentUser((prev) =>
                     prev
                       ? {
-                          ...prev,
-                          role: newRole,
-                          badgeNumber: badgeNumber || prev.badgeNumber,
-                          department: department || prev.department,
-                        }
+                        ...prev,
+                        role: newRole,
+                        badgeNumber: badgeNumber || prev.badgeNumber,
+                        department: department || prev.department,
+                      }
                       : null
                   );
                 }
@@ -1039,12 +1037,12 @@ export default function App() {
                         prev.map((i) =>
                           i.id === selectedItem.id
                             ? {
-                                ...i,
-                                location: {
-                                  ...i.location,
-                                  isLocked: !i.location.isLocked,
-                                },
-                              }
+                              ...i,
+                              location: {
+                                ...i.location,
+                                isLocked: !i.location.isLocked,
+                              },
+                            }
                             : i
                         )
                       );
