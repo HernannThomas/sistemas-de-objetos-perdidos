@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Search,
   CheckCircle2,
@@ -91,6 +91,20 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
   const [isClaimValidationOpen, setIsClaimValidationOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'LOST' | 'FOUND'>('LOST');
+  const [editingReport, setEditingReport] = useState<CitizenLostReport | null>(null);
+  const [editReportTitle, setEditReportTitle] = useState('');
+  const [editReportMarks, setEditReportMarks] = useState('');
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (editingReport) setEditingReport(null);
+      else if (isReportModalOpen) setIsReportModalOpen(false);
+      else if (selectedItemId) setSelectedItemId(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [editingReport, isReportModalOpen, selectedItemId]);
 
   // Respuestas del Cliente en el cuestionario de validación de propiedad
   const [ansBrand, setAnsBrand] = useState('');
@@ -103,6 +117,21 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
     message: string;
   } | null>(null);
 
+  const [portalTab, setPortalTab] = useState<'catalog' | 'reports'>(() => {
+    try {
+      const saved = localStorage.getItem('sop_sena_citizen_tab_v1');
+      return saved === 'reports' ? 'reports' : 'catalog';
+    } catch {
+      return 'catalog';
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('sop_sena_citizen_tab_v1', portalTab);
+    } catch {
+      // Ignore
+    }
+  }, [portalTab]);
   const selectedItem = items.find((i) => i.id === selectedItemId) || null;
 
   // Función auxiliar: obtener únicamente los intentos fallidos de ESTE cliente en un producto
@@ -228,43 +257,31 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f7f7] text-black pb-12">
-      {/* 1. Cobalt Announcement Bar (#0700ff) — Basic.Space Signature */}
-      <div className="w-full h-8 bg-[#0700ff] text-white flex items-center justify-center px-4">
-        <p className="text-[13px] font-normal tracking-[-0.14px] text-center truncate">
-          Custodia.Space · Portal Oficial del Cliente · SENA Regional Huila (ADSO 3413988)
-        </p>
-      </div>
-
-      {/* 2. Primary Navigation Bar */}
-      <header className="border-b border-[#ebebeb] bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+    <div className="min-h-screen bg-slate-50 text-slate-900 pb-12">
+      {/* Navegación limpia del Portal del Cliente */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 h-16">
           <div className="flex items-center gap-3">
-            <span className="text-[16px] font-medium tracking-[-0.02em] text-black">
-              Custodia.Space
-            </span>
-            <span className="rounded-full border border-[#ebebeb] px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.18em] text-[#b5b5b5]">
-              PORTAL CLIENTE
+            <button
+              type="button"
+              onClick={onGoToLanding}
+              className="text-[17px] font-semibold tracking-tight text-slate-950 flex items-center gap-2 cursor-pointer"
+            >
+              <span className="h-2.5 w-2.5 rounded-full bg-[#0700ff]" />
+              <span>Custodia.Space</span>
+            </button>
+            <span className="hidden sm:inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+              Mi Portal
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            {onGoToLanding && (
-              <button
-                type="button"
-                onClick={onGoToLanding}
-                className="rounded-full border border-[#ebebeb] hover:border-black bg-white px-4 py-1.5 text-[13px] font-normal text-black transition cursor-pointer"
-              >
-                Galería de Inicio
-              </button>
-            )}
-
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => onOpenChat()}
-              className="rounded-full border border-[#ebebeb] hover:border-black bg-white px-4 py-1.5 text-[13px] font-normal text-black transition cursor-pointer flex items-center gap-1.5"
+              className="rounded-full border border-slate-200 hover:border-slate-900 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 transition cursor-pointer flex items-center gap-1.5"
             >
-              <span>💬 Chat con Custodia ({totalMessagesCount})</span>
+              <span>💬 Chat ({totalMessagesCount})</span>
             </button>
 
             <NotificationCenterBell
@@ -275,17 +292,16 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
               onOpenChatThread={(threadId, title) => onOpenChat(threadId, title)}
             />
 
-            <div className="hidden sm:flex items-center gap-2 rounded-full bg-[#f7f7f7] border border-[#ebebeb] px-3.5 py-1.5 text-xs">
-              <span className="font-medium text-black">{currentUser.name}</span>
-              <span className="rounded-full bg-black px-2 py-0.5 text-[9px] font-medium text-white uppercase tracking-[0.14em]">
-                Cliente
-              </span>
-            </div>
+            <span className="hidden md:inline-block text-xs font-medium text-slate-700 pl-2 border-l border-slate-200">
+              {currentUser.name}
+            </span>
+
             <button
               type="button"
               onClick={onLogout}
               title="Cerrar Sesión"
-              className="rounded-full border border-[#ebebeb] hover:border-black px-4 py-1.5 text-[13px] font-normal text-black transition flex items-center gap-1.5 cursor-pointer"
+              aria-label="Cerrar Sesión"
+              className="rounded-full border border-slate-200 hover:border-slate-900 px-3.5 py-2 text-xs font-medium text-slate-700 transition flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Salir</span>
@@ -294,26 +310,23 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
         </div>
       </header>
 
-      {/* 3. Editorial Hero Banner — Basic.Space Monochrome Gallery */}
-      <div className="border-b border-[#ebebeb] bg-white py-12 px-6">
-        <div className="mx-auto max-w-7xl flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <span className="block text-[11px] font-medium tracking-[0.25em] uppercase text-[#b5b5b5] mb-2">
-              SERVICIO NACIONAL DE APRENDIZAJE · CIES NEIVA
-            </span>
-            <h2 className="text-[34px] sm:text-[40px] font-medium leading-[1.12] tracking-[-0.88px] text-black">
-              Archivo de Custodia y Radicación Ciudadana
-            </h2>
-            <p className="text-[16px] text-[#b5b5b5] mt-2 leading-[1.43]">
-              Consulta los bienes resguardados en bóveda o radica un reporte oficial de pérdida o hallazgo.
+      {/* Cabecera compacta con acciones principales y pestañas */}
+      <div className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-950">
+              Hola, {currentUser.name.split(' ')[0]}
+            </h1>
+            <p className="text-sm text-slate-500 mt-0.5">
+              Busca tu objeto perdido o radica un nuevo reporte en segundos.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => handleOpenReportModal('LOST')}
-              className="flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-[14px] font-medium text-white hover:bg-neutral-800 transition cursor-pointer"
+              className="flex items-center gap-1.5 rounded-full bg-[#0700ff] hover:bg-blue-700 px-4 py-2.5 text-xs font-medium text-white transition cursor-pointer"
             >
               <PlusCircle className="h-4 w-4" />
               <span>Reportar Pérdida</span>
@@ -322,18 +335,45 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
             <button
               type="button"
               onClick={() => handleOpenReportModal('FOUND')}
-              className="flex items-center gap-2 rounded-full border border-[#ebebeb] hover:border-black bg-white px-5 py-2.5 text-[14px] font-normal text-black transition cursor-pointer"
+              className="flex items-center gap-1.5 rounded-full border border-slate-200 hover:border-slate-900 bg-white px-4 py-2.5 text-xs font-medium text-slate-800 transition cursor-pointer"
             >
               <Package className="h-4 w-4" />
               <span>Reportar Hallazgo</span>
             </button>
           </div>
         </div>
+
+        {/* Selector simple de 2 pestañas */}
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 flex items-center gap-2 pb-3">
+          <button
+            type="button"
+            onClick={() => setPortalTab('catalog')}
+            className={`rounded-full px-4 py-1.5 text-xs font-medium transition cursor-pointer ${
+              portalTab === 'catalog'
+                ? 'bg-slate-950 text-white'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            Objetos Encontrados ({publicItems.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setPortalTab('reports')}
+            className={`rounded-full px-4 py-1.5 text-xs font-medium transition cursor-pointer ${
+              portalTab === 'reports'
+                ? 'bg-slate-950 text-white'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            Reportes ({reports.length})
+          </button>
+        </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 space-y-8">
-        {/* Sección: Mis Reportes Radicados */}
-        <div className="rounded-2xl bg-white p-6 border border-slate-200 shadow-xs">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
+        {/* Pestaña: Reportes */}
+        {portalTab === 'reports' && (
+        <div className="rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4 border-b border-slate-100 pb-3">
             <div>
               <div className="flex items-center gap-2">
@@ -461,21 +501,9 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                         <button
                           type="button"
                           onClick={() => {
-                            const newTitle = window.prompt(
-                              'Editar título o descripción del reporte:',
-                              rep.title
-                            );
-                            if (newTitle === null || !newTitle.trim()) return;
-                            const newMarks = window.prompt(
-                              'Editar señas particulares:',
-                              rep.distinctMarks || ''
-                            );
-                            onUpdateReport({
-                              ...rep,
-                              title: newTitle.trim(),
-                              distinctMarks:
-                                newMarks !== null ? newMarks.trim() : rep.distinctMarks,
-                            });
+                            setEditingReport(rep);
+                            setEditReportTitle(rep.title);
+                            setEditReportMarks(rep.distinctMarks || '');
                           }}
                           className="rounded-full border border-[#ebebeb] hover:border-black bg-white px-2.5 py-1 text-[11px] font-medium text-black transition cursor-pointer"
                         >
@@ -507,9 +535,12 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
             })}
           </div>
         </div>
+        )}
 
-        {/* Buscador y Categorías de Bienes en Custodia */}
-        <div className="rounded-2xl bg-white p-5 border border-slate-200 shadow-xs space-y-4">
+        {/* Pestaña: Buscador y Catálogo de Objetos */}
+        {portalTab === 'catalog' && (
+        <>
+        <div className="rounded-2xl bg-white p-4 border border-slate-200 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative flex-1 min-w-[280px]">
               <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
@@ -667,6 +698,8 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
             })}
           </div>
         </div>
+        </>
+        )}
       </div>
 
       {/* Modal Detalle y Validación de Reclamo Exclusivo por Cliente Individual */}
@@ -676,8 +709,17 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
         const isBlockedForThisClient = myFailCount >= 4;
 
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 p-4 backdrop-blur-xs overflow-y-auto">
-            <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4 my-8 max-h-[90vh] overflow-y-auto">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Detalles de ${selectedItem.title}`}
+            onClick={() => setSelectedItemId(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 p-4 backdrop-blur-xs overflow-y-auto"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4 my-8 max-h-[90vh] overflow-y-auto"
+            >
               <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                 <div>
                   <span className="font-mono text-xs font-bold text-blue-700">
@@ -689,6 +731,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                 </div>
                 <button
                   type="button"
+                  aria-label="Cerrar detalles del objeto"
                   onClick={() => setSelectedItemId(null)}
                   className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 cursor-pointer"
                 >
@@ -1026,10 +1069,108 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
         );
       })()}
 
+      {/* Modal Editar Reporte Propio (reemplaza window.prompt para mejor usabilidad) */}
+      {editingReport && onUpdateReport && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Editar mi reporte"
+          onClick={() => setEditingReport(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-xs"
+        >
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (editReportTitle.trim().length < 3) return;
+              sfx.playVerificationSuccess();
+              onUpdateReport({
+                ...editingReport,
+                title: editReportTitle.trim(),
+                distinctMarks: editReportMarks.trim(),
+              });
+              setEditingReport(null);
+            }}
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4"
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div>
+                <span className="font-mono text-xs font-bold text-[#0700ff]">
+                  {editingReport.id}
+                </span>
+                <h3 className="text-base font-semibold text-slate-900">
+                  Editar Reporte
+                </h3>
+              </div>
+              <button
+                type="button"
+                aria-label="Cerrar edición"
+                onClick={() => setEditingReport(null)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label htmlFor="edit-report-title" className="block font-semibold text-slate-700 mb-1">
+                  Título / Descripción del objeto *
+                </label>
+                <input
+                  id="edit-report-title"
+                  type="text"
+                  required
+                  minLength={3}
+                  value={editReportTitle}
+                  onChange={(e) => setEditReportTitle(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#0700ff] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label htmlFor="edit-report-marks" className="block font-semibold text-slate-700 mb-1">
+                  Señas particulares
+                </label>
+                <textarea
+                  id="edit-report-marks"
+                  rows={3}
+                  value={editReportMarks}
+                  onChange={(e) => setEditReportMarks(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#0700ff] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingReport(null)}
+                className="rounded-full border border-slate-200 px-4 py-2 text-xs font-medium text-slate-700 hover:border-slate-900 cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="rounded-full bg-[#0700ff] hover:bg-blue-700 px-5 py-2 text-xs font-medium text-white cursor-pointer"
+              >
+                Guardar Cambios
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {/* Modal Radicar Reporte (Pérdida o Hallazgo) */}
       {isReportModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 p-4 backdrop-blur-xs overflow-y-auto">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Radicar reporte ciudadano"
+          onClick={() => setIsReportModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 p-4 backdrop-blur-xs overflow-y-auto"
+        >
           <form
+            onClick={(e) => e.stopPropagation()}
             onSubmit={handleCreateReport}
             className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4 my-8 max-h-[85vh] overflow-y-auto"
           >

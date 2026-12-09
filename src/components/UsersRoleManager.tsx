@@ -485,8 +485,15 @@ export const UsersRoleManager: React.FC<UsersRoleManagerProps> = ({
 
       {/* Modal Editar Perfil y Rol Completo */}
       {editingUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 p-4 backdrop-blur-xs">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Editar usuario y rol"
+          onClick={() => setEditingUser(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 p-4 backdrop-blur-xs"
+        >
           <form
+            onClick={(e) => e.stopPropagation()}
             onSubmit={handleSaveEdit}
             className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4"
           >
@@ -499,8 +506,9 @@ export const UsersRoleManager: React.FC<UsersRoleManagerProps> = ({
               </div>
               <button
                 type="button"
+                aria-label="Cerrar modal de edición"
                 onClick={() => setEditingUser(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -535,9 +543,11 @@ export const UsersRoleManager: React.FC<UsersRoleManagerProps> = ({
                     Rol Asignado (RBAC) *
                   </label>
                   <select
+                    aria-label="Rol asignado"
+                    disabled={editingUser.id === currentUser.id}
                     value={editRole}
                     onChange={(e) => setEditRole(e.target.value as UserRole)}
-                    className="w-full rounded-lg border-2 border-purple-300 p-2 text-xs font-bold text-purple-950 focus:outline-none bg-purple-50"
+                    className="w-full rounded-lg border-2 border-purple-300 p-2 text-xs font-bold text-purple-950 focus:outline-none bg-purple-50 disabled:opacity-60"
                   >
                     <option value="user">Cliente / Ciudadano</option>
                     <option value="employee">Empleado de Custodia</option>
@@ -548,9 +558,11 @@ export const UsersRoleManager: React.FC<UsersRoleManagerProps> = ({
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Estado de la Cuenta</label>
                   <select
+                    aria-label="Estado de la cuenta"
+                    disabled={editingUser.id === currentUser.id}
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value as 'ACTIVO' | 'INACTIVO')}
-                    className="w-full rounded-lg border border-slate-300 p-2 text-xs focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 p-2 text-xs focus:outline-none disabled:opacity-60"
                   >
                     <option value="ACTIVO">Activo</option>
                     <option value="INACTIVO">Inactivo / Bloqueado</option>
