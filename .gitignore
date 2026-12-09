@@ -13,6 +13,7 @@ npm-debug.log*
 # Environment & IDE
 .env
 .env.local
+.netlify/
 .vscode/
 .idea/
 .DS_Store

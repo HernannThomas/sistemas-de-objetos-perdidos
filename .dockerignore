@@ -1,0 +1,9 @@
+node_modules
+dist
+.git
+.env
+Documentos_Word_SENA
+tests
+*.docx
+*.log
+.DS_Store

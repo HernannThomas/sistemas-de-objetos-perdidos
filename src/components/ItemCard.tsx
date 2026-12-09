@@ -1,7 +1,5 @@
 import React from 'react';
-import {
-  Package,
-} from 'lucide-react';
+import { Package } from 'lucide-react';
 import { CustodyItem } from '../types/custody';
 import { StatusBadge } from './StatusBadge';
 
@@ -12,20 +10,19 @@ interface ItemCardProps {
 }
 
 export const ItemCard: React.FC<ItemCardProps> = ({ item, isSelected, onSelect }) => {
-  const hasFailedAttempts = item.failedAttempts && item.failedAttempts.length > 0;
   const mainPhoto = item.evidencePhotos?.[0]?.url;
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onSelect}
-      className={`group relative flex cursor-pointer gap-3.5 rounded-[2px] border p-3.5 transition-all ${
+      className={`group w-full text-left flex gap-3.5 rounded-xl border p-3 transition-all cursor-pointer ${
         isSelected
-          ? 'border-black bg-white ring-1 ring-black'
-          : 'border-[#ebebeb] bg-white hover:border-[#cecccc]'
+          ? 'border-slate-950 bg-white ring-1 ring-slate-950 shadow-xs'
+          : 'border-slate-200 bg-white hover:border-slate-400'
       }`}
     >
-      {/* Miniatura 2px radius, sin sombra */}
-      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[2px] bg-[#f7f7f7] border border-[#ebebeb]">
+      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100 border border-slate-200">
         {mainPhoto ? (
           <img
             src={mainPhoto}
@@ -34,52 +31,37 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item, isSelected, onSelect }
             loading="lazy"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-[#b5b5b5]">
-            <Package className="h-6 w-6" />
+          <div className="flex h-full w-full items-center justify-center text-slate-400">
+            <Package className="h-5 w-5" />
           </div>
         )}
 
-        <div className="absolute bottom-1 right-1 rounded-full bg-black px-1.5 py-0.5 font-mono text-[9px] font-medium text-white">
+        <span className="absolute bottom-1 right-1 rounded-md bg-slate-950/90 px-1.5 py-0.5 font-mono text-[9px] font-medium text-white">
           {item.location?.lockerNumber || 'S/L'}
-        </div>
+        </span>
       </div>
 
-      {/* Contenido Principal */}
       <div className="flex min-w-0 flex-1 flex-col justify-between">
         <div>
-          <div className="flex items-center justify-between gap-1.5 mb-0.5">
-            <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-black">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 truncate">
               {item.brand}
             </span>
-            <span className="font-mono text-[10px] text-[#b5b5b5]">
+            <span className="font-mono text-[10px] text-slate-400 shrink-0">
               {item.trackingCode}
             </span>
           </div>
 
-          <h3 className="line-clamp-1 text-[14px] font-medium text-black tracking-[-0.14px]">
+          <h3 className="line-clamp-1 text-sm font-semibold text-slate-900 mt-0.5">
             {item.title}
           </h3>
-
-          <p className="mt-0.5 line-clamp-1 text-[12px] text-[#b5b5b5]">
-            {item.color} {item.model ? `· ${item.model}` : ''}
-          </p>
         </div>
 
-        {/* Pie de Tarjeta */}
-        <div className="mt-2 flex items-center justify-between gap-2 pt-1.5 border-t border-[#ebebeb]">
+        <div className="mt-1.5 flex items-center justify-between gap-2">
           <StatusBadge status={item.status} size="sm" />
-
-          {hasFailedAttempts ? (
-            <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-black">
-              {item.failedAttempts.length} Fallo(s) Cliente
-            </span>
-          ) : (
-            <span className="text-[10px] font-mono text-[#b5b5b5]">
-              {item.relativeTime}
-            </span>
-          )}
+          <span className="text-[11px] text-slate-400 truncate">{item.color}</span>
         </div>
       </div>
-    </div>
+    </button>
   );
 };
