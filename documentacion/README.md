@@ -1,6 +1,6 @@
 # Documentación Institucional en Word — Custodia.Space (SENA ADSO Ficha 3413988)
 
-Esta carpeta organiza todos los entregables en formato Microsoft Word (`.docx`) del proyecto **Sistema de Gestión, Custodia y Validación de Objetos Perdidos y Encontrados**, clasificados cronológicamente por cada sección y fase de desarrollo:
+Esta carpeta organiza todos los entregables en formato Microsoft Word (`.docx`) del proyecto **Sistema de Gestión, Custodia y Validación de Objetos Perdidos y Encontrados**, clasificados por cada sección y fase de desarrollo:
 
 ---
 
@@ -16,5 +16,10 @@ Esta carpeta organiza todos los entregables en formato Microsoft Word (`.docx`) 
 
 ---
 
-## 📁 `03_Interfaces_Integracion_Validaciones_y_Pruebas/` (Sección 3 — Frontend, Validaciones y Pruebas)
-- **Guia_Desarrollo_Integracion_y_Pruebas_SENA_Hernann_Manchola.docx** — Bitácora técnica paso a paso de la construcción de interfaces en React 19, integración con la API REST, validaciones centralizadas de formularios (`src/utils/validators.ts`), funcionalidades implementadas y resultados reales de la suite de pruebas de integración (`11/11 PASS`).
+## 📁 `03_Interfaces_Integracion_Validaciones_y_Pruebas/` (Sección 3 — Frontend, Integración y Validaciones)
+- **Guia_Desarrollo_Integracion_y_Pruebas_SENA_Hernann_Manchola.docx** — Bitácora técnica paso a paso de la construcción de interfaces en React 19, integración con la API REST, validaciones centralizadas (`src/utils/validators.ts`) y pruebas de integración.
+
+---
+
+## 📁 `04_entrgable_pruebas/` (Sección 4 — Pruebas Funcionales, Usabilidad, Correcciones y Despliegue)
+- **Informe_Pruebas_Correcciones_y_Despliegue_Hernann_Manchola.docx** — Evidencia completa de pruebas funcionales (`11/11 PASS`), auditoría de usabilidad y accesibilidad, registro de errores corregidos, despliegue en la nube (Netlify), contenedorización Docker y flujo GitHub (`dev` → `QA` → `main`).

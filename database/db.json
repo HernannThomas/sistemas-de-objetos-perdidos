@@ -1,11 +1,11 @@
 {
   "metadata": {
     "databaseName": "custodia_sena_db",
-    "engine": "XAMPP MySQL / MariaDB (127.0.0.1:3306)",
-    "filePath": "database/custodia_sena_xampp.sql",
+    "engine": "Local File JSON DB + SQL Schema (Vite Middleware)",
+    "filePath": "database/db.json",
     "sqlSchemaPath": "database/schema.sql",
     "ficha": "ADSO 3413988 · SENA Regional Huila",
-    "lastUpdated": "2026-12-08T23:49:17.295Z",
+    "lastUpdated": "2026-12-09T03:28:45.742Z",
     "version": "4.0.0"
   },
   "tables": {
@@ -29,11 +29,10 @@
         "email": "carlos.medina@misena.edu.co",
         "password": "cliente123",
         "role": "user",
-        "badgeNumber": "CLIENTE-SENA-01",
         "rank": "Cliente / Aprendiz SENA",
         "phone": "+57 320 555 1234",
         "department": "Comunidad Educativa y Clientes",
-        "status": "ACTIVO",
+        "status": "INACTIVO",
         "createdAt": "10/02/2026"
       },
       {
@@ -65,6 +64,124 @@
       }
     ],
     "objetos_custodia": [
+      {
+        "id": "SOP-2026-8950-Q",
+        "trackingCode": "SOP-2026-8950-Q",
+        "title": "cedula",
+        "category": "wallets_ids",
+        "brand": "ninguna",
+        "model": "nd",
+        "color": "blanco",
+        "distinctMarks": "persona mona",
+        "status": "EN_CUSTODIA",
+        "registeredAt": "2026-12-09T03:24:03.742Z",
+        "relativeTime": "hace un momento",
+        "estimatedValue": "$ 500.000 COP",
+        "intakeOfficer": {
+          "name": "Ofc. Hernann Manchola",
+          "badge": "ADSO-3413988"
+        },
+        "finder": {
+          "name": "Aprendiz / Funcionario SENA",
+          "contact": "+57 310 000 0000",
+          "surrenderLocation": "Ambiente 204 - Bloque ADSO",
+          "incidentRef": "INC-2026-6679"
+        },
+        "location": {
+          "zone": "Zona A - Alta Seguridad",
+          "lockerNumber": "L-29",
+          "binNumber": "Bandeja 01",
+          "isLocked": true
+        },
+        "tamperSealNumber": "SEAL-2026-3341",
+        "rfidTagId": "RFID-9940212853",
+        "securityQuestion": {
+          "questionType": "INNER_CONTENTS",
+          "label": "Fondo de pantalla o clave de bloqueo",
+          "correctHint": "Clave PIN numérica y foto personal en pantalla de bloqueo"
+        },
+        "failedAttempts": [],
+        "evidencePhotos": [
+          {
+            "id": "ev-new-1",
+            "url": "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=800&q=80",
+            "caption": "Fotografía reglamentaria de ingreso (< 500 KB)",
+            "timestamp": "8/12/2026, 10:24:03 p. m.",
+            "sizeKb": 280
+          }
+        ],
+        "timeline": [
+          {
+            "id": "tl-new-1",
+            "title": "Registro de Ingreso a Custodia (RF-03 / RF-04)",
+            "timestamp": "8/12/2026, 10:24:03 p. m.",
+            "officer": "Ofc. Hernann Manchola",
+            "officerBadge": "ADSO-3413988",
+            "status": "completed",
+            "notes": "Bien ingresado al inventario digital y asignado al casillero L-29. Precinto SEAL-2026-3341 colocado.",
+            "hash": "HASH-0SY8M1MFKG"
+          }
+        ]
+      },
+      {
+        "id": "SOP-2026-3608-H",
+        "trackingCode": "SOP-2026-3608-H",
+        "title": "cedula",
+        "category": "wallets_ids",
+        "brand": "ninguna",
+        "model": "nd",
+        "color": "blanco",
+        "distinctMarks": "persona mona",
+        "status": "EN_CUSTODIA",
+        "registeredAt": "2026-12-09T03:23:27.744Z",
+        "relativeTime": "hace un momento",
+        "estimatedValue": "$ 500.000 COP",
+        "intakeOfficer": {
+          "name": "Ofc. Hernann Manchola",
+          "badge": "ADSO-3413988"
+        },
+        "finder": {
+          "name": "Aprendiz / Funcionario SENA",
+          "contact": "+57 310 000 0000",
+          "surrenderLocation": "Ambiente 204 - Bloque ADSO",
+          "incidentRef": "INC-2026-2761"
+        },
+        "location": {
+          "zone": "Zona A - Alta Seguridad",
+          "lockerNumber": "L-05",
+          "binNumber": "Bandeja 01",
+          "isLocked": true
+        },
+        "tamperSealNumber": "SEAL-2026-9223",
+        "rfidTagId": "RFID-9940214197",
+        "securityQuestion": {
+          "questionType": "INNER_CONTENTS",
+          "label": "Fondo de pantalla o clave de bloqueo",
+          "correctHint": "Clave PIN numérica y foto personal en pantalla de bloqueo"
+        },
+        "failedAttempts": [],
+        "evidencePhotos": [
+          {
+            "id": "ev-new-1",
+            "url": "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=800&q=80",
+            "caption": "Fotografía reglamentaria de ingreso (< 500 KB)",
+            "timestamp": "8/12/2026, 10:23:27 p. m.",
+            "sizeKb": 280
+          }
+        ],
+        "timeline": [
+          {
+            "id": "tl-new-1",
+            "title": "Registro de Ingreso a Custodia (RF-03 / RF-04)",
+            "timestamp": "8/12/2026, 10:23:27 p. m.",
+            "officer": "Ofc. Hernann Manchola",
+            "officerBadge": "ADSO-3413988",
+            "status": "completed",
+            "notes": "Bien ingresado al inventario digital y asignado al casillero L-05. Precinto SEAL-2026-9223 colocado.",
+            "hash": "HASH-WB6LXOENZB"
+          }
+        ]
+      },
       {
         "id": "SOP-2026-0142-A",
         "trackingCode": "SOP-2026-0142-A",
@@ -151,7 +268,7 @@
         "model": "Billetera Clásica Bifold",
         "color": "Café Caramelo",
         "distinctMarks": "Pespuntes dorados visibles, logo metálico de Vélez en el frente, tarjeta Cívica / SITP y billete antiguo doblado en compartimiento secreto.",
-        "status": "EN_CUSTODIA",
+        "status": "ADVERTENCIA",
         "registeredAt": "2026-11-12T10:15:00Z",
         "relativeTime": "hace 4 horas",
         "estimatedValue": "$ 380.000 COP",
@@ -189,6 +306,58 @@
             "percentageScore": 42,
             "reason": "El reclamante no acertó el color exacto ni los documentos internos. Afirmó que era negra y no poseía tarjetas.",
             "officer": "Ofc. Hernann Manchola"
+          },
+          {
+            "userId": "user-client-1",
+            "userEmail": "carlos.medina@misena.edu.co",
+            "claimantName": "Carlos Andrés Medina",
+            "idType": "CC",
+            "idNumber": "Cliente",
+            "phone": "+57 320 555 1234",
+            "percentageScore": 0,
+            "reason": "Intento fallido #1/4 del cliente Carlos Andrés Medina (0% de coincidencia, mínimo requerido 70%).",
+            "officer": "Portal Cliente (Autovalidación)",
+            "id": "att-1796785277260",
+            "timestamp": "8/12/2026, 10:01:17 p. m."
+          },
+          {
+            "userId": "user-client-1",
+            "userEmail": "carlos.medina@misena.edu.co",
+            "claimantName": "Carlos Andrés Medina",
+            "idType": "CC",
+            "idNumber": "Cliente",
+            "phone": "+57 320 555 1234",
+            "percentageScore": 0,
+            "reason": "Intento fallido #2/4 del cliente Carlos Andrés Medina (0% de coincidencia, mínimo requerido 70%).",
+            "officer": "Portal Cliente (Autovalidación)",
+            "id": "att-1796785280504",
+            "timestamp": "8/12/2026, 10:01:20 p. m."
+          },
+          {
+            "userId": "user-client-1",
+            "userEmail": "carlos.medina@misena.edu.co",
+            "claimantName": "Carlos Andrés Medina",
+            "idType": "CC",
+            "idNumber": "Cliente",
+            "phone": "+57 320 555 1234",
+            "percentageScore": 0,
+            "reason": "Intento fallido #3/4 del cliente Carlos Andrés Medina (0% de coincidencia, mínimo requerido 70%).",
+            "officer": "Portal Cliente (Autovalidación)",
+            "id": "att-1796785281353",
+            "timestamp": "8/12/2026, 10:01:21 p. m."
+          },
+          {
+            "userId": "user-client-1",
+            "userEmail": "carlos.medina@misena.edu.co",
+            "claimantName": "Carlos Andrés Medina",
+            "idType": "CC",
+            "idNumber": "Cliente",
+            "phone": "+57 320 555 1234",
+            "percentageScore": 0,
+            "reason": "Intento fallido #4/4 del cliente Carlos Andrés Medina (0% de coincidencia, mínimo requerido 70%).",
+            "officer": "Portal Cliente (Autovalidación)",
+            "id": "att-1796785281461",
+            "timestamp": "8/12/2026, 10:01:21 p. m."
           }
         ],
         "timeline": [
@@ -211,6 +380,46 @@
             "status": "warning",
             "notes": "Intento 1 registrado. Ciudadano Rodrigo Gómez no superó el umbral mínimo (42% < 70%). Bien continúa en custodia.",
             "hash": "fcde2b2edba56bf408601fb721fe9b5c338d10ee429ea04fae5511b68fbf8fb9"
+          },
+          {
+            "id": "tl-1796785277260",
+            "title": "Intento Fallido del Cliente Carlos Andrés Medina (1/4) - RF-10",
+            "timestamp": "8/12/2026, 10:01:17 p. m.",
+            "officer": "Carlos Andrés Medina",
+            "officerBadge": "CLIENTE-SENA-01",
+            "status": "warning",
+            "notes": "Intento #1/4 fallido por el cliente Carlos Andrés Medina (0% obtenido). Motivo: Intento fallido #1/4 del cliente Carlos Andrés Medina (0% de coincidencia, mínimo requerido 70%).",
+            "hash": "SHA256-S1979EBQ64"
+          },
+          {
+            "id": "tl-1796785280504",
+            "title": "Intento Fallido del Cliente Carlos Andrés Medina (2/4) - RF-10",
+            "timestamp": "8/12/2026, 10:01:20 p. m.",
+            "officer": "Carlos Andrés Medina",
+            "officerBadge": "CLIENTE-SENA-01",
+            "status": "warning",
+            "notes": "Intento #2/4 fallido por el cliente Carlos Andrés Medina (0% obtenido). Motivo: Intento fallido #2/4 del cliente Carlos Andrés Medina (0% de coincidencia, mínimo requerido 70%).",
+            "hash": "SHA256-OXPYPZLN88"
+          },
+          {
+            "id": "tl-1796785281353",
+            "title": "Intento Fallido del Cliente Carlos Andrés Medina (3/4) - RF-10",
+            "timestamp": "8/12/2026, 10:01:21 p. m.",
+            "officer": "Carlos Andrés Medina",
+            "officerBadge": "CLIENTE-SENA-01",
+            "status": "warning",
+            "notes": "Intento #3/4 fallido por el cliente Carlos Andrés Medina (0% obtenido). Motivo: Intento fallido #3/4 del cliente Carlos Andrés Medina (0% de coincidencia, mínimo requerido 70%).",
+            "hash": "SHA256-AFTN8LLOCZ"
+          },
+          {
+            "id": "tl-1796785281461",
+            "title": "CLIENTE BLOQUEADO EN ESTE PRODUCTO: Carlos Andrés Medina (4/4 Intentos - RF-11)",
+            "timestamp": "8/12/2026, 10:01:21 p. m.",
+            "officer": "Carlos Andrés Medina",
+            "officerBadge": "CLIENTE-SENA-01",
+            "status": "security_hold",
+            "notes": "BLOQUEO INDIVIDUAL AL CLIENTE: El cliente Carlos Andrés Medina (carlos.medina@misena.edu.co) alcanzó 4 intentos fallidos en este bien. Solo este cliente queda bloqueado en el producto; los demás clientes y los empleados no son afectados.",
+            "hash": "SHA256-WKY4Q5SCZW"
           }
         ],
         "evidencePhotos": [
@@ -221,7 +430,8 @@
             "timestamp": "12/11/2026 10:16:00",
             "sizeKb": 215
           }
-        ]
+        ],
+        "securityHoldReason": "El cliente Carlos Andrés Medina (carlos.medina@misena.edu.co) alcanzó 4/4 intentos fallidos y quedó bloqueado en este producto."
       },
       {
         "id": "SOP-2026-0144-C",
@@ -2316,9 +2526,219 @@
             "sizeKb": 270
           }
         ]
+      },
+      {
+        "id": "SOP-2026-4394-A",
+        "trackingCode": "SOP-2026-4394-A",
+        "title": "celular",
+        "category": "electronics",
+        "brand": "iphone",
+        "model": "13",
+        "color": "negro",
+        "distinctMarks": "rayones",
+        "status": "EN_CUSTODIA",
+        "registeredAt": "2026-12-09T03:22:34.959Z",
+        "relativeTime": "hace un momento",
+        "estimatedValue": "$ 500.000 COP",
+        "intakeOfficer": {
+          "name": "Ofc. Hernann Manchola",
+          "badge": "ADSO-3413988"
+        },
+        "finder": {
+          "name": "Aprendiz / Funcionario SENA",
+          "contact": "+57 310 000 0000",
+          "surrenderLocation": "Ambiente 204 - Bloque ADSO",
+          "incidentRef": "INC-2026-2814"
+        },
+        "location": {
+          "zone": "Zona A - Alta Seguridad",
+          "lockerNumber": "L-05",
+          "binNumber": "Bandeja 01",
+          "isLocked": true
+        },
+        "tamperSealNumber": "SEAL-2026-9257",
+        "rfidTagId": "RFID-9940215245",
+        "securityQuestion": {
+          "questionType": "WALLPAPER",
+          "label": "Fondo de pantalla o clave de bloqueo",
+          "correctHint": "Clave PIN numérica y foto personal en pantalla de bloqueo"
+        },
+        "failedAttempts": [],
+        "evidencePhotos": [
+          {
+            "id": "ev-new-1",
+            "url": "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=800&q=80",
+            "caption": "Fotografía reglamentaria de ingreso (< 500 KB)",
+            "timestamp": "8/12/2026, 10:22:34 p. m.",
+            "sizeKb": 280
+          }
+        ],
+        "timeline": [
+          {
+            "id": "tl-new-1",
+            "title": "Registro de Ingreso a Custodia (RF-03 / RF-04)",
+            "timestamp": "8/12/2026, 10:22:34 p. m.",
+            "officer": "Ofc. Hernann Manchola",
+            "officerBadge": "ADSO-3413988",
+            "status": "completed",
+            "notes": "Bien ingresado al inventario digital y asignado al casillero L-05. Precinto SEAL-2026-9257 colocado.",
+            "hash": "HASH-1G0FL5Y1VM"
+          }
+        ]
+      },
+      {
+        "id": "SOP-2026-7049-W",
+        "trackingCode": "SOP-2026-7049-W",
+        "title": "iphone 14 negro",
+        "category": "electronics",
+        "brand": "iphone",
+        "model": "14",
+        "color": "negro",
+        "distinctMarks": "negro contraseña 1234",
+        "status": "EN_CUSTODIA",
+        "registeredAt": "2026-12-09T02:53:14.783Z",
+        "relativeTime": "hace un momento",
+        "estimatedValue": "$ 500.000 COP",
+        "intakeOfficer": {
+          "name": "Ofc. Hernann Manchola",
+          "badge": "ADSO-3413988"
+        },
+        "finder": {
+          "name": "Aprendiz / Funcionario SENA",
+          "contact": "+57 310 000 0000",
+          "surrenderLocation": "Ambiente 204 - Bloque ADSO",
+          "incidentRef": "INC-2026-2830"
+        },
+        "location": {
+          "zone": "Zona A - Alta Seguridad",
+          "lockerNumber": "L-05",
+          "binNumber": "Bandeja 01",
+          "isLocked": true
+        },
+        "tamperSealNumber": "SEAL-2026-5115",
+        "rfidTagId": "RFID-9940217432",
+        "securityQuestion": {
+          "questionType": "WALLPAPER",
+          "label": "negro",
+          "correctHint": "1234"
+        },
+        "failedAttempts": [],
+        "evidencePhotos": [
+          {
+            "id": "ev-new-1",
+            "url": "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=800&q=80",
+            "caption": "Fotografía reglamentaria de ingreso (< 500 KB)",
+            "timestamp": "8/12/2026, 9:53:14 p. m.",
+            "sizeKb": 240
+          }
+        ],
+        "timeline": [
+          {
+            "id": "tl-new-1",
+            "title": "Registro de Ingreso a Custodia (RF-03 / RF-04)",
+            "timestamp": "8/12/2026, 9:53:14 p. m.",
+            "officer": "Ofc. Hernann Manchola",
+            "officerBadge": "ADSO-3413988",
+            "status": "completed",
+            "notes": "Bien ingresado al inventario digital y asignado al casillero L-05. Precinto SEAL-2026-5115 colocado.",
+            "hash": "HASH-94I0S4XVTW"
+          }
+        ]
+      },
+      {
+        "id": "SOP-2026-9768-F",
+        "trackingCode": "SOP-2026-9768-F",
+        "title": "celular",
+        "category": "electronics",
+        "brand": "iphone",
+        "model": "13",
+        "color": "negro",
+        "distinctMarks": "rayones",
+        "status": "EN_CUSTODIA",
+        "registeredAt": "2026-12-09T03:22:27.807Z",
+        "relativeTime": "hace un momento",
+        "estimatedValue": "$ 500.000 COP",
+        "intakeOfficer": {
+          "name": "Ofc. Hernann Manchola",
+          "badge": "ADSO-3413988"
+        },
+        "finder": {
+          "name": "Aprendiz / Funcionario SENA",
+          "contact": "+57 310 000 0000",
+          "surrenderLocation": "Ambiente 204 - Bloque ADSO",
+          "incidentRef": "INC-2026-6440"
+        },
+        "location": {
+          "zone": "Zona A - Alta Seguridad",
+          "lockerNumber": "L-05",
+          "binNumber": "Bandeja 01",
+          "isLocked": true
+        },
+        "tamperSealNumber": "SEAL-2026-1521",
+        "rfidTagId": "RFID-9940215974",
+        "securityQuestion": {
+          "questionType": "WALLPAPER",
+          "label": "Fondo de pantalla o clave de bloqueo",
+          "correctHint": "Clave PIN numérica y foto personal en pantalla de bloqueo"
+        },
+        "failedAttempts": [],
+        "evidencePhotos": [
+          {
+            "id": "ev-new-1",
+            "url": "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=800&q=80",
+            "caption": "Fotografía reglamentaria de ingreso (< 500 KB)",
+            "timestamp": "8/12/2026, 10:22:27 p. m.",
+            "sizeKb": 280
+          }
+        ],
+        "timeline": [
+          {
+            "id": "tl-new-1",
+            "title": "Registro de Ingreso a Custodia (RF-03 / RF-04)",
+            "timestamp": "8/12/2026, 10:22:27 p. m.",
+            "officer": "Ofc. Hernann Manchola",
+            "officerBadge": "ADSO-3413988",
+            "status": "completed",
+            "notes": "Bien ingresado al inventario digital y asignado al casillero L-05. Precinto SEAL-2026-1521 colocado.",
+            "hash": "HASH-9P1AZCY3WF"
+          }
+        ]
       }
     ],
     "reportes_ciudadanos": [
+      {
+        "id": "REP-2026-00228",
+        "reportType": "FOUND",
+        "reportedAt": "8/12/2026 10:20 p. m.",
+        "fullName": "hernan thomas manchola",
+        "phone": "3249894223",
+        "email": "mbhernanthomas@gmail.com",
+        "category": "wallets_ids",
+        "title": "cedula de ciudadania",
+        "brand": "no tiene",
+        "color": "",
+        "estimatedLostPlace": "2 piso",
+        "estimatedLostDate": "18/11/2026",
+        "distinctMarks": "",
+        "photoUrl": "data:image/webp;base64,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",
+        "status": "PENDIENTE_REVISION"
+      },
+      {
+        "id": "REP-2026-00361",
+        "reportType": "FOUND",
+        "reportedAt": "8/12/2026 09:57 p. m.",
+        "fullName": "hernan thomas manchola",
+        "phone": "+57 32143422224",
+        "email": "HTMB232124@misena.edu.co",
+        "category": "electronics",
+        "title": "iphone 14 negro",
+        "brand": "IPHONE",
+        "color": "negro",
+        "estimatedLostPlace": "sena industrial ",
+        "estimatedLostDate": "18/11/2026",
+        "distinctMarks": "rayones",
+        "status": "PENDIENTE_REVISION"
+      },
       {
         "id": "REP-2026-0081",
         "reportType": "LOST",
@@ -2350,6 +2770,22 @@
         "estimatedLostPlace": "Ambiente 104",
         "estimatedLostDate": "10/11/2026",
         "distinctMarks": "Llavero de osito panda y cuadernos de ADSO.",
+        "status": "PENDIENTE_REVISION"
+      },
+      {
+        "id": "REP-2026-00923",
+        "reportType": "LOST",
+        "reportedAt": "8/12/2026 09:56 p. m.",
+        "fullName": "hernan thomas manchola",
+        "phone": "+57 32143422224",
+        "email": "HTMB232124@misena.edu.co",
+        "category": "electronics",
+        "title": "iphone 14 negro",
+        "brand": "IPHONE",
+        "color": "negro",
+        "estimatedLostPlace": "5:30PM",
+        "estimatedLostDate": "18/11/2026",
+        "distinctMarks": "estiker de un perro",
         "status": "PENDIENTE_REVISION"
       }
     ]
